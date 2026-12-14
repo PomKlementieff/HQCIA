@@ -4,7 +4,7 @@ Code and per-seed results for
 
 > S.-W. Park, S.-H. Jung, C.-B. Sim, *Does the Quantum Branch Matter? A Controlled Study of Hybrid Quantum-Classical Inception Modules for Image Classification*, International Journal of Computational Intelligence Systems (under revision).
 
-Every number in Section 5 of the paper is computed from the per-seed CSV files in `results/`; the models that produced them are in this repository.
+This repository contains every model compared in the paper and the runner that trains and evaluates them under the paper's protocol.
 
 ## Summary
 
@@ -51,7 +51,7 @@ As an external reference point, the released HQICNN model of Wu and Zhang (2025)
 
 Removing the 1×1 branch from the quantum and the classical module gives the same model, so `naive_v2_wo_1x1` serves both columns of Table 13.
 
-All models share the same head (Flatten → Dense(*U*, ReLU) → Dense(classes, softmax)), optimizer, batch size, epoch count, data pipeline and seeds; the HQCIA variants of a module differ only in the function computed by the 1×1 branch.
+All models share the same head (Flatten → Dense(*U*, ReLU) → Dense(classes, softmax)), optimizer, batch size, epoch count, data pipeline and seeds. The HQCIA modules apply Dropout(0.2) after flattening; FC, CNN and QCNN do not. The quantum and classical variants of a module differ only in the function computed by the 1×1 branch.
 
 ## Repository layout
 
@@ -68,10 +68,6 @@ nets/inception_v2.py         HQCIA with the variational 1×1 layer, readout vari
 nets/inception_classical.py  classical controls and their ablations
 hqicnn_control.py            external HQICNN baseline (PennyLane + PyTorch); --protocol ours | theirs
 setup_hqicnn_env.sh          separate Python 3.11 environment for hqicnn_control.py
-results/
-  revision_results.csv       7 datasets × 13 model configurations × 3 seeds (Tables 7–11, 13–14)
-  readout_results.csv        variational layer with trainable readout (Table 12, form (iii))
-  hqicnn_results.csv         HQICNN under both protocols (Table 7, Section 5.2)
 ```
 
 ## Environment
@@ -92,7 +88,7 @@ Smoke test (one epoch, 2,000 images):
 python3 control_experiment.py --dataset fmnist --models naive_v2 naive_classical --seeds 42 --epochs 1 --limit 2000
 ```
 
-All of `results/revision_results.csv`:
+Every model × every dataset × three seeds, as reported in the paper:
 
 ```bash
 bash run_all.sh
