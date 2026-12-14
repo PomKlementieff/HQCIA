@@ -1,0 +1,10 @@
+dataset,model,seed,test_acc,test_loss,params,epochs,sec_per_epoch
+fmnist,naive_v2r,42,0.8715,0.3844,80714,30,3.8
+fmnist,naive_v2r,43,0.8761,0.3675,80714,30,3.8
+fmnist,naive_v2r,44,0.8751,0.3699,80714,30,3.8
+letters,naive_v2r,42,0.9066,0.3045,162821,30,7.5
+balanced,naive_v2r,42,0.8423,0.5216,326543,30,7.0
+balanced,naive_v2r,43,0.8429,0.5262,326543,30,7.0
+letters,naive_v2r,43,0.9074,0.3039,162821,30,7.5
+letters,naive_v2r,44,0.9086,0.3029,162821,30,7.6
+balanced,naive_v2r,44,0.8414,0.5178,326543,30,7.1
