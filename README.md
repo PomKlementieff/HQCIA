@@ -4,7 +4,7 @@ Code and per-seed results for
 
 > S.-W. Park, S.-H. Jung, C.-B. Sim, *Does the Quantum Branch Matter? A Controlled Study of Hybrid Quantum-Classical Inception Modules for Image Classification*, International Journal of Computational Intelligence Systems (under revision).
 
-This repository contains every model compared in the paper and the runner that trains and evaluates them under the paper's protocol.
+Every number, table and figure in Section 5 of the paper is generated from the per-seed results in `results/` by the scripts in this repository.
 
 ## Summary
 
@@ -56,7 +56,7 @@ All models share the same head (Flatten → Dense(*U*, ReLU) → Dense(classes, 
 ## Repository layout
 
 ```
-control_experiment.py        runner: --dataset --models --seeds --epochs --out --limit
+control_experiment.py        runner: --dataset --models --seeds --epochs --out --limit --save_models
 run_all.sh                   every model × every dataset × 3 seeds (~10 h on one RTX 4090)
 quantum_layer.py             QConv: quanvolution layer on TensorFlow Quantum (2×2 baseline; 1×1 = form (i))
 quantum_layer_v2.py          QConv1x1: single-qubit data re-uploading layer; backend 'tf' (statevector) or 'tfq'
@@ -68,6 +68,16 @@ nets/inception_v2.py         HQCIA with the variational 1×1 layer, readout vari
 nets/inception_classical.py  classical controls and their ablations
 hqicnn_control.py            external HQICNN baseline (PennyLane + PyTorch); --protocol ours | theirs
 setup_hqicnn_env.sh          separate Python 3.11 environment for hqicnn_control.py
+make_tables.py               Tables 7-14 (markdown) from results/*.csv
+make_convergence_figs.py     Figs. 6-7 from results/curve_*.csv
+make_figures.py              Fig. 8 confusion matrices from results/confusion_*.csv (or from saved weights)
+results/
+  revision_results.csv       7 datasets × 13 model configurations × 3 seeds (Tables 7-11, 13-14)
+  readout_results.csv        variational layer with trainable readout (Table 12, form (iii))
+  hqicnn_results.csv         HQICNN under both protocols (Table 7, Section 5.2)
+  curve_<dataset>_<model>_s<seed>.csv   test error per epoch (Figs. 6-7)
+  confusion_fmnist_<model>.csv          row-normalised confusion matrices, seed 42 (Fig. 8; all seven models)
+  specs.txt                  hardware and software versions as printed by the runner
 ```
 
 ## Environment
@@ -82,13 +92,21 @@ The HQICNN baseline needs PennyLane 0.40 and PyTorch 2.5.1 (Python ≥ 3.10); `s
 
 ## Reproducing the paper
 
-Smoke test (one epoch, 2,000 images):
+Tables and figures from the released results (no GPU or quantum library needed; `pip install pandas scipy matplotlib`):
+
+```bash
+python3 make_tables.py              # writes tables.md (Tables 7-14)
+python3 make_convergence_figs.py    # fig6_convergence_naive.png, fig7_convergence_dr.png
+python3 make_figures.py             # fig8_confusion_fmnist_<model>.png
+```
+
+Re-running the experiments. Smoke test (one epoch, 2,000 images):
 
 ```bash
 python3 control_experiment.py --dataset fmnist --models naive_v2 naive_classical --seeds 42 --epochs 1 --limit 2000
 ```
 
-Every model × every dataset × three seeds, as reported in the paper:
+All of `results/revision_results.csv` and `results/readout_results.csv`:
 
 ```bash
 bash run_all.sh
