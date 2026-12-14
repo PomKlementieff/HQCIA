@@ -1,6 +1,6 @@
 # Author: Sung-Wook Park
 # Date: 16 Jun 2022
-# Last updated: 08 Jul 2026
+# Last updated: 15 Dec 2026
 # --- Ad hoc ---
 
 import cirq
