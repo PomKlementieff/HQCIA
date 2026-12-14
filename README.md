@@ -4,7 +4,7 @@ Code and per-seed results for
 
 > S.-W. Park, S.-H. Jung, C.-B. Sim, *Does the Quantum Branch Matter? A Controlled Study of Hybrid Quantum-Classical Inception Modules for Image Classification*, International Journal of Computational Intelligence Systems (under revision).
 
-Every number, table and figure in the paper is generated from the CSV files in `results/` by the scripts in this repository.
+Every number in Section 5 of the paper is computed from the per-seed CSV files in `results/`; the models that produced them are in this repository.
 
 ## Summary
 
@@ -56,27 +56,22 @@ All models share the same head (Flatten → Dense(*U*, ReLU) → Dense(classes, 
 ## Repository layout
 
 ```
-control_experiment.py        runner: --dataset --models --seeds --epochs --out --limit --save_models
+control_experiment.py        runner: --dataset --models --seeds --epochs --out --limit
 run_all.sh                   every model × every dataset × 3 seeds (~10 h on one RTX 4090)
 quantum_layer.py             QConv: quanvolution layer on TensorFlow Quantum (2×2 baseline; 1×1 = form (i))
 quantum_layer_v2.py          QConv1x1: single-qubit data re-uploading layer; backend 'tf' (statevector) or 'tfq'
-quantum_layer_qcnn_tf.py     QConvTF: statevector port of the 2×2 baseline kernel (16×16 unitary per channel)
+quantum_layer_qcnn_tf.py     QConvTF: statevector port of the 2×2 baseline kernel
 nets/basic_nets.py           FC, CNN, QCNN (TensorFlow Quantum path)
 nets/basic_nets_tf.py        QCNN with the statevector kernel (qcnn_tf)
 nets/inception.py            HQCIA with the angle-encoding 1×1 layer (naive, dr)
 nets/inception_v2.py         HQCIA with the variational 1×1 layer, readout variants and ablations
 nets/inception_classical.py  classical controls and their ablations
-make_convergence_figs.py     Figs. 6–7 from results/curve_*.csv
-make_figures.py              Fig. 8 confusion matrices from saved models
 hqicnn_control.py            external HQICNN baseline (PennyLane + PyTorch); --protocol ours | theirs
 setup_hqicnn_env.sh          separate Python 3.11 environment for hqicnn_control.py
 results/
   revision_results.csv       7 datasets × 13 model configurations × 3 seeds (Tables 7–11, 13–14)
   readout_results.csv        variational layer with trainable readout (Table 12, form (iii))
   hqicnn_results.csv         HQICNN under both protocols (Table 7, Section 5.2)
-  curve_<dataset>_<model>_s<seed>.csv   test error per epoch (Figs. 6–7)
-  confusion_fmnist_<model>.csv          row-normalised confusion matrices, seed 42 (Fig. 8)
-  specs.txt                  hardware and software versions as printed by the runner
 ```
 
 ## Environment
@@ -122,22 +117,17 @@ python3 control_experiment.py --dataset fmnist --seeds 42 43 44 \
 python hqicnn_control.py --dataset fmnist --protocol theirs --seeds 42 43 44
 python hqicnn_control.py --dataset fmnist --protocol ours   --seeds 42 43 44
 
-# figures
-python3 make_convergence_figs.py
-python3 control_experiment.py --dataset fmnist --seeds 42 --save_models \
-    --models fc cnn qcnn_tf naive_v2 naive_classical dr_v2 dr_classical
-python3 make_figures.py
 ```
 
 Datasets: `--dataset` takes `mnist`, `fmnist`, `digits`, `letters`, `balanced`, `bymerge`, `byclass`. EMNIST is loaded through the `emnist` package, Fashion-MNIST through `tf.keras.datasets`.
 
 ## Training protocol
 
-Official train/test splits; images rescaled to [0, 1] and resized to 10×10 by bilinear interpolation; batch 32; 30 epochs; Adam with TensorFlow defaults; no augmentation, no learning-rate schedule, no early stopping. The model after the 30th epoch is evaluated once on the test split; no epoch, checkpoint or hyper-parameter is selected on the test set. The test split is also evaluated after each epoch to draw the convergence curves, which are not used for any decision. Seeds 42, 43 and 44 are set for NumPy, Python and TensorFlow together. GPU kernels are not bit-wise deterministic, so a re-run reproduces the reported mean to within the stated standard deviation.
+Official train/test splits; images rescaled to [0, 1] and resized to 10×10 by bilinear interpolation; batch 32; 30 epochs; Adam with TensorFlow defaults; no augmentation, no learning-rate schedule, no early stopping. The model after the 30th epoch is evaluated once on the test split; no epoch, checkpoint or hyper-parameter is selected on the test set. The test split is also evaluated after each epoch to draw the convergence curves of the paper, which are not used for any decision. Seeds 42, 43 and 44 are set for NumPy, Python and TensorFlow together. GPU kernels are not bit-wise deterministic, so a re-run reproduces the reported mean to within the stated standard deviation.
 
 ## Simulation method
 
-All reported numbers come from exact statevector simulation written in TensorFlow. For the single-qubit 1×1 layer the four gates are 2×2 complex matrices applied to |0⟩; for the four-qubit baseline kernel the six parameterised two-qubit gates are composed once per output channel into a 16×16 unitary and applied to the product state. Gradients are obtained by automatic differentiation of the statevector. The statevector path was cross-checked against TensorFlow Quantum on random inputs and parameters (max |Δ⟨Z⟩| = 4.6×10⁻⁶ over 512 single-qubit circuits; 1.0×10⁻⁵ in the layer output over 256 random 2×2 patches × 8 channels). Pass `backend='tfq'` to `QConv1x1`, or use the `qcnn` key, to run the TensorFlow Quantum path. The runner prints the number of trainable weights in each quantum 1×1 layer and the quantum-layer resource counts of Table 6 for every model it builds.
+All reported numbers come from exact statevector simulation written in TensorFlow. For the single-qubit 1×1 layer the four gates are 2×2 complex matrices applied to |0⟩; for the four-qubit baseline kernel the six parameterised two-qubit gates are composed once per output channel into a 16×16 unitary and applied to the product state. Gradients are obtained by automatic differentiation of the statevector. The statevector path was cross-checked against TensorFlow Quantum on random inputs and parameters (max |Δ⟨Z⟩| = 4.6×10⁻⁶ over 512 single-qubit circuits; 1.0×10⁻⁵ in the layer output over 256 random 2×2 patches × 8 channels). Pass `backend='tfq'` to `QConv1x1`, or use the `qcnn` key, to run the TensorFlow Quantum path. The runner prints the number of trainable weights in each quantum 1×1 layer for every model it builds.
 
 ## Citation
 
