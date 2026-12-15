@@ -18,6 +18,8 @@ On six EMNIST subsets and Fashion-MNIST at 10×10 resolution, three seeds per mo
 
 The accuracy of the module comes from its classical multi-scale branches. The paper reports this as a controlled negative result and argues that a same-module classical control, multiple seeds and a branch ablation should accompany any claim that a quantum layer contributes to a hybrid network.
 
+<p align="center"><img src="docs/inception_module.png" width="640" alt="HQCIA naive Inception module"></p>
+
 ## Main result (Table 7 of the paper)
 
 Top-1 test accuracy (%), mean ± s.d. over seeds 42/43/44. Q = quantum 1×1 branch, C = classical 1×1 control.
@@ -33,6 +35,10 @@ Top-1 test accuracy (%), mean ± s.d. over seeds 42/43/44. Q = quantum 1×1 bran
 | ByClass | 83.66 ± 0.15 | 84.10 ± 0.21 | 81.69 ± 0.22 | 84.44 ± 0.21 | **84.81 ± 0.10** | 85.08 ± 0.22 | **85.13 ± 0.28** |
 
 As an external reference point, the released HQICNN model of Wu and Zhang (2025), run unchanged under its own protocol, reaches 93.66 ± 0.27 on MNIST and 79.57 ± 0.40 on Fashion-MNIST (Section 5.2 of the paper explains why this is a reference point rather than a verdict).
+
+<p align="center"><img src="docs/convergence_naive.png" width="900" alt="Test error per epoch, naive family"></p>
+
+Test error per epoch for the naïve family (mean ± s.d. over three seeds; `make_convergence_figs.py`). The quantum-1×1 and classical-1×1 curves lie on top of each other on every dataset.
 
 ## Models
 
@@ -71,6 +77,7 @@ setup_hqicnn_env.sh          separate Python 3.11 environment for hqicnn_control
 make_tables.py               Tables 7-14 (markdown) from results/*.csv
 make_convergence_figs.py     Figs. 6-7 from results/curve_*.csv
 make_figures.py              Fig. 8 confusion matrices from results/confusion_*.csv (or from saved weights)
+docs/                        figures used in this README
 results/
   revision_results.csv       7 datasets × 13 model configurations × 3 seeds (Tables 7-11, 13-14)
   readout_results.csv        variational layer with trainable readout (Table 12, form (iii))
