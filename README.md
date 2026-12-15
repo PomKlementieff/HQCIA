@@ -18,8 +18,6 @@ On six EMNIST subsets and Fashion-MNIST at 10×10 resolution, three seeds per mo
 
 The accuracy of the module comes from its classical multi-scale branches. The paper reports this as a controlled negative result and argues that a same-module classical control, multiple seeds and a branch ablation should accompany any claim that a quantum layer contributes to a hybrid network.
 
-<p align="center"><img src="docs/inception_module.png" width="640" alt="HQCIA naive Inception module"></p>
-
 ## Main result (Table 7 of the paper)
 
 Top-1 test accuracy (%), mean ± s.d. over seeds 42/43/44. Q = quantum 1×1 branch, C = classical 1×1 control.
