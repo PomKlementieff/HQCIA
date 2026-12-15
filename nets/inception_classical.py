@@ -1,5 +1,5 @@
-# Control experiment for Reviewer 2, Comment 2:
-# identical Inception modules with the quantum 1x1 QConv replaced by a classical 1x1 Conv2D.
+# Classical controls: the same Inception modules with the quantum 1x1 branch replaced
+# by a classical 1x1 Conv2D of the same width.
 # Everything else (branch widths, activations, pooling, head, optimizer) is kept fixed.
 
 import tensorflow as tf

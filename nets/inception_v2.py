@@ -39,7 +39,7 @@ Naive_V2 = naive_v2_factory()
 Naive_V2_wo_1x1 = naive_v2_factory(use_1x1=False)
 Naive_V2_wo_3x3 = naive_v2_factory(use_3x3=False)
 Naive_V2_wo_5x5 = naive_v2_factory(use_5x5=False)
-Naive_V2R = naive_v2_factory(readout=True)          # pre-registered single modification
+Naive_V2R = naive_v2_factory(readout=True)          # + trainable affine readout
 
 
 def dr_v2_factory(readout=False):

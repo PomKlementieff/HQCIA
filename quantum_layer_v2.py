@@ -1,8 +1,7 @@
 # Variational 1x1 quantum convolution (single-qubit data re-uploading).
 #
-# Replaces QConv(filter_size=1) from quantum_layer.py, which contains no trainable
-# quantum gates (its step loop is empty for a 1x1 kernel) and therefore reduces to
-# acos(cos(pi*x))/pi = x, i.e. an identity map replicated `depth` times.
+# QConv(filter_size=1) in quantum_layer.py has no trainable gates (its step loop is
+# empty for a 1x1 kernel), so this layer is used for the trainable 1x1 branch.
 #
 # Circuit per (pixel, input channel c, output channel d), one qubit:
 #

@@ -1,14 +1,13 @@
-# Control experiment requested by Reviewer 2 (Comment 2) and Reviewer 1 (Comments 3, 6):
-#   quantum 1x1 QConv  vs.  classical 1x1 Conv2D, same Inception module, same protocol,
-#   optionally over several seeds.
+# Trains and evaluates every model in MODEL_ZOO under one protocol:
+# full official train split, steps_per_epoch = N/32, 30 epochs, Adam defaults,
+# last-epoch model evaluated once on the official test split.
 #
 # Usage (from the repository root):
-#   python control_experiment.py --dataset fmnist --models naive naive_classical --seeds 42 43 44
-#   python control_experiment.py --dataset fmnist --models dr dr_classical --seeds 42
+#   python control_experiment.py --dataset fmnist --models qcnn_tf naive_v2 naive_classical --seeds 42 43 44
+#   python control_experiment.py --dataset fmnist --models dr_v2 dr_classical --seeds 42
 #
-# Training protocol is identical to qcnn.py: full official train split, steps_per_epoch = N/32,
-# 30 epochs, Adam defaults, last-epoch model evaluated on the official test split.
-# Results are appended to control_results.csv (one row per model x seed).
+# One row per (model, seed) is appended to --out; the per-epoch test curve goes to
+# curve_<dataset>_<model>_s<seed>.csv.
 
 import argparse
 import csv
@@ -43,7 +42,7 @@ MODEL_ZOO = {
     'dr': Dimension_Reductions,
     'naive_classical': Naive_Classical,
     'dr_classical': Dimension_Reductions_Classical,
-    # revised models: variational 1x1 quantum convolution
+    # variational 1x1 quantum convolution
     'naive_v2': Naive_V2,
     'dr_v2': Dimension_Reductions_V2,
     'naive_v2r': Naive_V2R,      # v2 + trainable per-channel readout (gamma, beta)
@@ -92,12 +91,8 @@ def load_dataset(name):
 
 
 def diagnose_qconv(model, x_sample):
-    """Neutral diagnostic for every quantum 1x1 layer in the model.
-
-    Reports trainable weights, max |output - input| and max spread between output
-    channels on a sample. A genuine parameterised map has weights > 0, outputs that
-    differ from the input, and channels that differ from each other.
-    """
+    """Print, for every quantum 1x1 layer: trainable weight count, max |output - input|
+    and max spread between output channels on a sample batch."""
     qtypes = []
     try:
         from quantum_layer import QConv
@@ -197,7 +192,7 @@ if __name__ == '__main__':
     p.add_argument('--seeds', nargs='+', type=int, default=[42])
     p.add_argument('--epochs', type=int, default=30)
     p.add_argument('--batch_size', type=int, default=32)
-    p.add_argument('--out', default='control_results.csv')
+    p.add_argument('--out', default='revision_results.csv')
     p.add_argument('--limit', type=int, default=None,
                    help='use only the first N train/test samples (smoke test only)')
     p.add_argument('--save_models', action='store_true', help='save weights for figure generation')
